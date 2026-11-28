@@ -502,7 +502,7 @@ async function ownMeal(req) {
 
 api.put('/meals/:id', wrap(async (req, res) => {
   const current = await ownMeal(req);
-  const meal = await prisma.meal.update({ where: { id: current.id }, data: mealData({ day: current.day, ...req.body }) });
+  const meal = await prisma.meal.update({ where: { id: current.id }, data: mealData({ ...req.body, day: req.body?.day || current.day }) });
   res.json({ meal });
 }));
 
