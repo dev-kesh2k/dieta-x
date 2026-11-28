@@ -9,6 +9,7 @@ import { MEAL_TYPES, dateLong, fmtMin, mealByHour, mealBySchedule, mealLabel, me
 
 interface Draft {
   id?: string;
+  day?: string;
   type: string;
   description: string;
   kcal: string;
@@ -25,6 +26,7 @@ interface Draft {
 const blank = (type = mealByHour()): Draft => ({ type, description: '', kcal: '', proteinG: '', carbsG: '', fatG: '', sugarG: '', fiberG: '', sodiumMg: '', items: [], source: 'manual' });
 const fromMeal = (m: Meal, keepId: boolean): Draft => ({
   id: keepId ? m.id : undefined,
+  day: keepId ? m.day : undefined,
   type: keepId ? m.type : mealByHour(),
   description: m.description,
   kcal: String(m.kcal),
@@ -214,7 +216,7 @@ export default function Meals() {
         </div>
       )}
 
-      <MealSheet draft={draft} day={day} aiReady={!!ai.data?.configured} onClose={() => setDraft(null)} onSaved={reload} />
+      <MealSheet draft={draft} defaultDay={day} aiReady={!!ai.data?.configured} onClose={() => setDraft(null)} onSaved={reload} />
       <RecentSheet
         open={recentOpen}
         onClose={() => setRecentOpen(false)}
@@ -227,7 +229,7 @@ export default function Meals() {
   );
 }
 
-function MealSheet({ draft, day, aiReady, onClose, onSaved }: { draft: Draft | null; day: string; aiReady: boolean; onClose: () => void; onSaved: () => void }) {
+function MealSheet({ draft, defaultDay, aiReady, onClose, onSaved }: { draft: Draft | null; defaultDay: string; aiReady: boolean; onClose: () => void; onSaved: () => void }) {
   const { user } = useAuth();
   const [d, setD] = useState<Draft>(blank());
   const [estimatedFor, setEstimatedFor] = useState('');
@@ -300,7 +302,7 @@ function MealSheet({ draft, day, aiReady, onClose, onSaved }: { draft: Draft | n
     setSaving(true);
     setError('');
     const body = {
-      day: d.id ? undefined : day,
+      day: d.day || defaultDay,
       type: d.type,
       description: d.description,
       kcal,
@@ -330,6 +332,12 @@ function MealSheet({ draft, day, aiReady, onClose, onSaved }: { draft: Draft | n
   return (
     <Sheet open={!!draft} onClose={onClose} title={d.id ? 'Editar refeição' : 'Nova refeição'}>
       <div className="space-y-4">
+        <div>
+          <label className="label" htmlFor="meal-day">Dia da refeição</label>
+          <input id="meal-day" type="date" className="input" max={todayKey()} value={d.day || defaultDay} onChange={(e) => e.target.value && set({ day: e.target.value })} />
+          <p className="mt-1 text-xs text-muted">Esqueceu de lançar? Escolha o dia em que comeu.</p>
+        </div>
+
         <div>
           <span className="label">Refeição</span>
           <div className="-mx-1 flex flex-wrap gap-1.5 px-1">
